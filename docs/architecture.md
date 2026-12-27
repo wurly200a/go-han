@@ -13,6 +13,7 @@
 | クライアント | jQuery 3.6.0（SPA不使用、シンプルなDOM操作） |
 | バックエンド | Go + Gin |
 | データベース | PostgreSQL 17 |
+| リバースプロキシ | Caddy（HTTPS・認証） |
 | インフラ | Docker Compose |
 
 ## コンポーネント構成
@@ -20,12 +21,16 @@
 ```mermaid
 graph LR
     Browser["ブラウザ"]
+    Device["表示デバイス"]
+    Caddy["Caddy\n:80 / :443"]
     Frontend["Frontend\nNode.js/Express\n:3000"]
     Backend["Backend\nGo/Gin\n:8080"]
     DB[("PostgreSQL\n:5432")]
     Slack["Slack\n(webhook)"]
 
-    Browser --> Frontend
+    Browser -->|"HTTPS + Basic認証"| Caddy
+    Device -->|"HTTPS + トークン\nGET /api/meals のみ"| Caddy
+    Caddy --> Frontend
     Frontend -->|"/api/* をプロキシ"| Backend
     Backend --> DB
     Backend -.->|"当日変更時のみ通知"| Slack
@@ -41,6 +46,8 @@ graph LR
 |--------|------|
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | DB接続情報 |
 | `DATABASE_URL` | バックエンドからDB接続に使用 |
-| `BACKEND_EXTERNAL_PORT` | バックエンドの公開ポート |
 | `FRONTEND_EXTERNAL_PORT` | フロントエンドの公開ポート |
+| `SITE_ADDRESS` | Caddyが受けるホスト名 |
+| `FAMILY_USER` / `FAMILY_PASSWORD_HASH` | 画面のログイン情報（パスワードはハッシュ） |
+| `DEVICE_TOKEN` | 表示デバイス用の読み取り専用トークン |
 | `SLACK_WEBHOOK_URL` | Slack通知用（未設定時は通知しない） |

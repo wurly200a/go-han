@@ -10,6 +10,24 @@ cp .env.example .env
 db_init.sh
 ```
 
+### Authentication
+
+Caddy terminates HTTPS and requires a login. Set these in your .env file:
+
+| Variable | Value |
+|---|---|
+| `SITE_ADDRESS` | Public host name (certificates are obtained automatically), or `localhost` for local use |
+| `FAMILY_USER` | Login name |
+| `FAMILY_PASSWORD_HASH` | Output of `docker run --rm -it caddy:2-alpine caddy hash-password`, in single quotes |
+| `DEVICE_TOKEN` | Output of `openssl rand -hex 32` |
+
+Devices can read the schedule, and nothing else, with the token:
+
+```
+GET /api/meals?date=YYYY-MM-DD&days=3
+Authorization: Bearer <DEVICE_TOKEN>
+```
+
 ### Notification configuration
 
 Set the following environment variable in your .env file to enable notifications for last-minute changes (within 24 hours):
@@ -46,7 +64,7 @@ make deploy
 
 This will:
 1. `git fetch` + `git rebase origin/main` on the server
-2. Rebuild and restart `backend` and `frontend` containers
+2. Rebuild and restart `backend` and `frontend` containers, and recreate `caddy`
 3. Leave `postgres` running untouched
 
 ## Test (Backend)

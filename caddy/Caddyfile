@@ -1,0 +1,19 @@
+{$SITE_ADDRESS} {
+	# Devices (e.g. kyou-board): read-only access to the meal schedule.
+	@device {
+		method GET
+		path /api/meals
+		header Authorization "Bearer {$DEVICE_TOKEN}"
+	}
+	handle @device {
+		reverse_proxy frontend:3000
+	}
+
+	# Everything else requires the family login.
+	handle {
+		basic_auth {
+			{$FAMILY_USER} {$FAMILY_PASSWORD_HASH}
+		}
+		reverse_proxy frontend:3000
+	}
+}

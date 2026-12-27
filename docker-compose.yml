@@ -21,8 +21,6 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
-    ports:
-      - "${BACKEND_EXTERNAL_PORT}:8080"
 
   frontend:
     build: ./frontend
@@ -33,6 +31,25 @@ services:
     ports:
       - "${FRONTEND_EXTERNAL_PORT}:3000"
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: my_caddy
+    restart: always
+    depends_on:
+      - frontend
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+      FAMILY_USER: ${FAMILY_USER:?set FAMILY_USER in .env}
+      FAMILY_PASSWORD_HASH: ${FAMILY_PASSWORD_HASH:?set FAMILY_PASSWORD_HASH in .env}
+      DEVICE_TOKEN: ${DEVICE_TOKEN:?set DEVICE_TOKEN in .env}
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data
+    ports:
+      - "80:80"
+      - "443:443"
+
 volumes:
   postgres_data:
     name: postgres_data
+  caddy_data:

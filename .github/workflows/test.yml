@@ -41,6 +41,12 @@ jobs:
       - name: Set up Docker Compose
         run: |
           cp .env.example .env
+          {
+            echo "SITE_ADDRESS=localhost"
+            echo "FAMILY_USER=family"
+            echo "FAMILY_PASSWORD_HASH='$(docker run --rm caddy:2-alpine caddy hash-password --plaintext ci-password)'"
+            echo "DEVICE_TOKEN=ci-token"
+          } >> .env
           cp db/01_create_database.sql.example db/01_create_database.sql
           cp db/03_init_data.sql.example db/03_init_data.sql
           docker compose up -d
@@ -87,6 +93,23 @@ jobs:
           done
           echo "Frontend not ready after retries. Exiting."
           exit 1
+
+      - name: Check authentication at the proxy
+        run: |
+          check() {
+            expected=$1; shift
+            actual=$(curl -sk --retry 5 --retry-connrefused -o /dev/null -w '%{http_code}' "$@")
+            echo "$expected $actual $*"
+            [ "$expected" = "$actual" ]
+          }
+          meals='https://localhost/api/meals?date=2026-01-01&days=3'
+          check 401 https://localhost/
+          check 401 "$meals"
+          check 200 -u family:ci-password https://localhost/
+          check 200 -H 'Authorization: Bearer ci-token' "$meals"
+          check 401 -H 'Authorization: Bearer wrong' "$meals"
+          check 401 -H 'Authorization: Bearer ci-token' https://localhost/api/users
+          check 401 -X PUT -H 'Authorization: Bearer ci-token' https://localhost/api/meals/bulk-update
 
 #      - name: Run Backend Tests (Integration)
 #        run: docker compose exec backend go test ./...
