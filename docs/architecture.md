@@ -46,7 +46,7 @@ graph LR
 |--------|------|
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | DB接続情報 |
 | `DATABASE_URL` | バックエンドからDB接続に使用 |
-| `FRONTEND_EXTERNAL_PORT` | フロントエンドの公開ポート |
+| `FRONTEND_EXTERNAL_PORT` | フロントエンドのポート（ホスト自身からのみ接続可。外部からはCaddy経由） |
 | `SITE_ADDRESS` | Caddyが受けるホスト名 |
 | `FAMILY_USER` / `FAMILY_PASSWORD_HASH` | 画面のログイン情報（パスワードはハッシュ） |
 | `DEVICE_TOKEN` | 表示デバイス用の読み取り専用トークン |
