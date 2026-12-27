@@ -29,7 +29,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "${FRONTEND_EXTERNAL_PORT}:3000"
+      - "127.0.0.1:${FRONTEND_EXTERNAL_PORT}:3000"
 
   caddy:
     image: caddy:2-alpine
